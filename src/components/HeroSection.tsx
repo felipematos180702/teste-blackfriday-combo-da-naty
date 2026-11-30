@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, ShieldCheck, CheckCircle2, Flame, Clock } from 'lucide-react';
+import nataschaHeroMobileWebp from '../assets/images/natascha_hero_mobile.webp';
+import nataschaHeroWebp from '../assets/images/natascha_hero.webp';
 import nataschaHeroImg from '../assets/images/natascha_hero.jpg';
 import vslCoverWebp from '../assets/images/vsl_cover.webp';
 
@@ -114,10 +116,13 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
         {/* Versão Mobile / Tablet: Foto da produtora no topo da seção com maior destaque e camada overlay na base */}
         <div className="hero-mobile-layer lg:hidden relative z-20 w-full h-[460px] sm:h-[640px] md:h-[740px] overflow-hidden bg-zinc-950">
           <img
-            src="./assets/aistudio/imagem_naty_black_b98c8f4a.JPG"
+            src={nataschaHeroMobileWebp}
+            srcSet={`${nataschaHeroMobileWebp} 900w, ${nataschaHeroWebp} 1280w`}
+            sizes="(max-width: 1023px) 100vw, 900px"
             alt="Natascha - Doces da Naty"
             loading="eager"
-            decoding="sync"
+            decoding="async"
+            fetchPriority="high"
             className="w-full h-full object-cover object-[center_82%] sm:object-[center_32%] md:object-[center_28%]"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = nataschaHeroImg;
@@ -131,8 +136,11 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
         {/* Versão Desktop: Background Image no lado direito encostada na lateral direita */}
         <div className="hero-desktop-layer hidden lg:flex absolute right-0 top-0 bottom-0 lg:w-[720px] xl:w-[840px] 2xl:w-[940px] pointer-events-none z-0 items-end justify-end overflow-hidden">
           <img
-            src="./assets/aistudio/imagem_naty_black_b98c8f4a.JPG"
+            src={nataschaHeroWebp}
             alt="Natascha - Doces da Naty"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
             className="h-full w-full max-h-full object-contain object-[right_bottom] opacity-95 scale-[1.32] xl:scale-[1.35] origin-bottom-right translate-y-12 xl:translate-y-25 transition-all duration-700 [mask-image:linear-gradient(to_right,transparent_0%,transparent_12%,black_38%,black_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,transparent_12%,black_38%,black_100%)]"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = nataschaHeroImg;
@@ -238,14 +246,11 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
               }`}
             >
               <img
-                src="./assets/aistudio/Foto_de_capa_adcf92c1.webp"
+                src={vslCoverWebp}
                 alt="Apresentação do Combo Vitalício Doces da Naty"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 className="w-full h-full object-cover object-center"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = vslCoverWebp;
-                }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/40" />
 
