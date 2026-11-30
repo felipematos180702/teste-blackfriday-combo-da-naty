@@ -13,6 +13,8 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
   const [isVideoVisible, setIsVideoVisible] = useState(false);
   const [progress, setProgress] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const isPlayerReadyRef = useRef(false);
+  const pendingPlayRef = useRef(false);
 
   const sendVimeoCommand = (method: string, value?: unknown) => {
     if (!iframeRef.current?.contentWindow) return;
@@ -21,12 +23,6 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
   };
 
   useEffect(() => {
-    if (!hasStarted) return;
-
-    const fallbackTimer = window.setTimeout(() => {
-      setIsVideoVisible(true);
-    }, 1500);
-
     const handleMessage = (event: MessageEvent) => {
       if (!event.origin.includes('vimeo.com')) return;
       try {
@@ -34,16 +30,26 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
         if (!data) return;
 
         if (data.event === 'ready') {
+          isPlayerReadyRef.current = true;
           sendVimeoCommand('addEventListener', 'play');
           sendVimeoCommand('addEventListener', 'pause');
           sendVimeoCommand('addEventListener', 'timeupdate');
           sendVimeoCommand('addEventListener', 'ended');
+          sendVimeoCommand('setMuted', false);
           sendVimeoCommand('setVolume', 1);
-          sendVimeoCommand('play');
+
+          if (pendingPlayRef.current) {
+            pendingPlayRef.current = false;
+            sendVimeoCommand('setMuted', false);
+            sendVimeoCommand('setVolume', 1);
+            sendVimeoCommand('play');
+          }
         } else if (data.event === 'play') {
+          sendVimeoCommand('setMuted', false);
+          sendVimeoCommand('setVolume', 1);
           setIsPlaying(true);
         } else if (data.event === 'timeupdate') {
-          if (data.data?.seconds > 0.3) {
+          if (data.data?.seconds > 0.15) {
             setIsVideoVisible(true);
           }
           if (data.data?.percent !== undefined) {
@@ -65,15 +71,26 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
 
     window.addEventListener('message', handleMessage);
     return () => {
-      window.clearTimeout(fallbackTimer);
       window.removeEventListener('message', handleMessage);
     };
+  }, []);
+
+  useEffect(() => {
+    if (!hasStarted) return;
+    const fallbackTimer = window.setTimeout(() => {
+      setIsVideoVisible(true);
+    }, 600);
+    return () => window.clearTimeout(fallbackTimer);
   }, [hasStarted]);
 
   const handleStartOrToggle = () => {
     if (!hasStarted) {
       setHasStarted(true);
       setIsPlaying(true);
+      pendingPlayRef.current = !isPlayerReadyRef.current;
+      sendVimeoCommand('setMuted', false);
+      sendVimeoCommand('setVolume', 1);
+      sendVimeoCommand('play');
       return;
     }
 
@@ -81,6 +98,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
       sendVimeoCommand('pause');
       setIsPlaying(false);
     } else {
+      sendVimeoCommand('setMuted', false);
       sendVimeoCommand('setVolume', 1);
       sendVimeoCommand('play');
       setIsPlaying(true);
@@ -201,17 +219,15 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
             onClick={handleStartOrToggle}
             className="relative aspect-video w-full rounded-2xl overflow-hidden bg-zinc-950 border border-pink-500/40 shadow-2xl shadow-pink-950/40 cursor-pointer select-none"
           >
-            {/* Iframe do Vimeo sem interação direta de mouse (impede aparição de Curtir/Compartilhar/Barra do Vimeo) */}
-            {hasStarted && (
-              <iframe
-                ref={iframeRef}
-                src="https://player.vimeo.com/video/1250821860?autoplay=1&controls=0&title=0&byline=0&portrait=0&badge=0&sidedock=0&dnt=1&autopause=0&api=1"
-                title="VSL Black da Naty"
-                className="absolute inset-0 w-full h-full border-0 pointer-events-none select-none"
-                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            )}
+            {/* Iframe do Vimeo pré-inicializado em segundo plano para permitir Play com som imediato no 1º clique */}
+            <iframe
+              ref={iframeRef}
+              src="https://player.vimeo.com/video/1250821860?autoplay=0&muted=0&controls=0&title=0&byline=0&portrait=0&badge=0&sidedock=0&dnt=1&autopause=0&api=1&preload=metadata"
+              title="VSL Black da Naty"
+              className="absolute inset-0 w-full h-full border-0 pointer-events-none select-none"
+              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
 
             {/* Capa protetora: fica visível antes do Play, durante o carregamento inicial e quando pausado */}
             <div

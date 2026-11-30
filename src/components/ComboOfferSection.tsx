@@ -122,13 +122,13 @@ export const ComboOfferSection: React.FC<ComboOfferSectionProps> = ({ onOpenChec
                   Por apenas:
                 </span>
                 <div className="flex items-baseline justify-center gap-1 sm:gap-2 whitespace-nowrap">
-                  <span className="text-lg min-[360px]:text-xl sm:text-3xl font-black text-white">12x de</span>
+                  <span className="text-lg min-[360px]:text-xl sm:text-3xl font-black text-white">12 x de</span>
                   <span className="text-2xl min-[360px]:text-3xl sm:text-5xl md:text-6xl font-black text-pink-400 font-montserrat tracking-tight drop-shadow-md">
-                    R$ 109,18 <span className="text-base sm:text-lg text-pink-300">*</span>
+                    R$ 109,27 <span className="text-base sm:text-lg text-pink-300">*</span>
                   </span>
                 </div>
                 <p className="mt-2 text-xs sm:text-base font-bold text-zinc-200">
-                  Ou <span className="text-white font-extrabold text-base sm:text-xl">R$ 996,14</span> à vista no PIX com liberação instantânea
+                  Ou <span className="text-white font-extrabold text-base sm:text-xl">R$ 997</span> à vista no PIX com liberação instantânea
                 </p>
                 <span className="text-[11px] text-zinc-400 block mt-1">
                   * Parcelamento no cartão de crédito em até 12x. Sem mensalidades ou anuidades.
