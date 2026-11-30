@@ -54,10 +54,19 @@
 
 @keyframes marquee {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ticker-item-scroll {
+  0% {
+    transform: translate3d(0px, 0, 0);
+  }
+  100% {
+    transform: translate3d(var(--ticker-shift, -1500px), 0, 0);
   }
 }
 
@@ -90,14 +99,23 @@
   }
 }
 
+.animate-ticker-item {
+  animation: ticker-item-scroll 22s linear infinite;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 .animate-marquee {
   display: flex;
   width: max-content;
   animation: marquee 25s linear infinite;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
 }
 
 .animate-marquee-slow {
@@ -106,8 +124,10 @@
   animation: marquee 40s linear infinite;
 }
 
-.animate-marquee-slow:hover {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .animate-marquee-slow:hover {
+    animation-play-state: paused;
+  }
 }
 
 .animate-pink-pulse {
